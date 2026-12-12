@@ -1,11 +1,10 @@
 #include "../include/parking.h"
 #include <stdbool.h>
-#include <stdio.h>
 #include <string.h>
 
 // why cant we just declare arrays with char[3] the way the type name bleeds
 // into the variable name is absolutely DISGUSTING!
-bool NewLicensePlate(char region[4], char numeric[4], License *out) {
+bool newLicensePlate(char region[4], char numeric[4], License *out) {
   for (int c = 0; c < 4 && numeric[c] != '\0'; c++) {
     if (numeric[c] >= '0' && numeric[c] <= '9') {
       continue;
@@ -23,14 +22,13 @@ bool NewLicensePlate(char region[4], char numeric[4], License *out) {
     }
   }
 
-  printf("%s %s inside of newlicenseplate", region, numeric);
   strcpy(out->region, region);
   strcpy(out->numeric, numeric);
 
   return true;
 }
 
-const char *GetBrandName(Brand b) {
+const char *getBrandName(Brand b) {
   static const char *const brands[] = {
       [ZIG_SOFTWARE_FOUNDATION] = "ZIG SOFTWARE FOUNDATION",
       [GNU] = "GNU",
@@ -54,7 +52,14 @@ const char *GetBrandName(Brand b) {
   return brands[b];
 }
 
-const char *GetTypeName(Type t) {
+const char *licenseFull(License l) {
+  char str[7]; // 3 + 3 + \0
+  strcat(str, l.numeric);
+  strcat(str, l.region);
+  return str;
+}
+
+const char *getTypeName(Type t) {
   static const char *const types[] = {
       [SHELL] = "SHELL",
       [INTERPRETER] = "INTERPRETER",
@@ -66,7 +71,7 @@ const char *GetTypeName(Type t) {
       [CONTROL_PLANE] = "CONTROL_PLANE",
       [DATA_PLANE] = "DATA_PLANE",
       [MMU] = "MMU",
-      [TLB] = "TLB",
+      [OS] = "OS",
       [CONTAINER] = "CONTAINER",
       [PIPELINE] = "PIPELINE",
   };
@@ -77,7 +82,7 @@ const char *GetTypeName(Type t) {
   return types[t];
 }
 
-const char *GetEngineName(Engine e) {
+const char *getEngineName(Engine e) {
   static const char *const engines[] = {
       [GCC] = "GCC",
       [GC] = "GC",
@@ -89,4 +94,17 @@ const char *GetEngineName(Engine e) {
     return "UNKNOWN";
   }
   return engines[e];
+}
+
+bool getTicketFromLicensePlate(License l, Ticket tickets[], int t_count,
+                               Ticket *out) {
+  for (int i = 0; i < t_count; i++) {
+    if (strcmp(tickets[i].vehicle_license.numeric, l.numeric) &&
+        strcmp(tickets[i].vehicle_license.region, l.region)) {
+      *out = tickets[i];
+      return true;
+    }
+  }
+
+  return false;
 }

@@ -45,7 +45,7 @@ typedef struct {
   char numeric[4];
 } License;
 
-// types of vehicles are typed of software / hardware
+// types of vehicles are types of software / hardware
 typedef enum {
   SHELL,
   INTERPRETER,
@@ -57,7 +57,7 @@ typedef enum {
   CONTROL_PLANE,
   DATA_PLANE,
   MMU,
-  TLB,
+  OS,
   CONTAINER,
   PIPELINE,
 } Type;
@@ -85,10 +85,12 @@ typedef struct {
   // intuition was correct! nanosecond time/unix epochs are awesome.
   time_t start_time;
   time_t end_time;
-  int spot_id;
   License vehicle_license;
-  int id;
 } Ticket;
 
 // FUNCTION DEF
-bool NewLicensePlate(char region[4], char numeric[4], License *out);
+bool newLicensePlate(char region[4], char numeric[4], License *out);
+const char *getEngineName(Engine e);
+const char *getTypeName(Type t);
+const char *getBrandName(Brand b);
+bool getTicketFromLicensePlate(License l, Ticket t[], int t_count, Ticket *out);
