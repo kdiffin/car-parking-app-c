@@ -1,3 +1,6 @@
+#ifndef PARKING_H
+#define PARKING_H
+
 #include <stdbool.h>
 #include <time.h>
 
@@ -116,3 +119,5 @@ TicketArray ticketArrayCreate(int capacity);
 void ticketArrayPush(TicketArray *arr, Ticket t);
 bool ticketArrayDelete(TicketArray *arr, int index);
 void ticketArrayFree(TicketArray *arr);
+
+#endif

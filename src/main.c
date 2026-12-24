@@ -1,4 +1,5 @@
 #include "../include/parking.h"
+#include "../include/storage.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,60 +16,26 @@ void welcome(VehicleArray *vehicles, TicketArray *tickets);
 void cleanupParkingLot(VehicleArray *vehicles, TicketArray *tickets);
 
 int main() {
-  License l;
-  License l2;
-  bool ok = newLicensePlate("XXX", "123", &l);
-  bool ok2 = newLicensePlate("YYY", "345", &l2);
-  if (!ok || !ok2) {
-    printf("bad license plate!");
-    return 0;
+  VehicleArray vehicles;
+  TicketArray tickets;
+
+  if (!loadParkingData(STORAGE_FILE, &vehicles, &tickets)) {
+    fprintf(stderr, "Failed to load %s, starting with empty parking lot.\n",
+            STORAGE_FILE);
+    vehicles = vehicleArrayCreate(2);
+    tickets = ticketArrayCreate(2);
   }
-
-  VehicleArray vehicles = vehicleArrayCreate(2);
-  vehicleArrayPush(
-      &vehicles,
-      (Vehicle){
-          .license_plate = l,
-          .brand = GNU,
-          .engine = KERNEL,
-          .type = OS,
-          .oil_price = {.representation = STRING,
-                        .as = {.string =
-                                   "$99/g (this is an alternative timeline "
-                                   "where the US has all of the oil on the "
-                                   "planet so it's 99$ per gallon)"}},
-      });
-  vehicleArrayPush(&vehicles, (Vehicle){
-                                  .license_plate = l2,
-                                  .brand = PLAN9,
-                                  .engine = KERNEL,
-                                  .type = OS,
-                                  .oil_price = {.representation = STRING,
-                                                .as = {.string = "$120/g"}},
-                              });
-
-  time_t now = time(NULL);
-
-  TicketArray tickets = ticketArrayCreate(2);
-  ticketArrayPush(&tickets, (Ticket){
-                                .start_time = now,
-                                .end_time = now + 5,
-                                .vehicle_license = l,
-                            });
-  ticketArrayPush(&tickets, (Ticket){
-                                .start_time = now,
-                                .end_time = now + 10,
-                                .vehicle_license = l2,
-                            });
 
   welcome(&vehicles, &tickets);
 
+  saveParkingData(STORAGE_FILE, &vehicles, &tickets);
   vehicleArrayFree(&vehicles);
   ticketArrayFree(&tickets);
 }
 
 void cleanupParkingLot(VehicleArray *vehicles, TicketArray *tickets) {
   time_t now = time(NULL);
+  bool changed = false;
   for (int i = vehicles->count - 1; i >= 0; i--) {
     int idxTicket = getTicketFromLicensePlate(vehicles->items[i].license_plate,
                                               tickets->items, tickets->count);
@@ -83,7 +50,12 @@ void cleanupParkingLot(VehicleArray *vehicles, TicketArray *tickets) {
         printf("unexpected state\n");
         abort();
       }
+      changed = true;
     }
+  }
+
+  if (changed) {
+    saveParkingData(STORAGE_FILE, vehicles, tickets);
   }
 }
 
@@ -146,6 +118,6 @@ void drawParkingSpot(Vehicle v, TicketArray *tickets, int spotID) {
   char buf[64];
   char buf2[64];
   strftime(buf, sizeof(buf), "%S", local);
-  printf("\t tic: expires in: %s seconds\n", buf, buf2);
+  printf("\t tic: expires in: %s seconds\n", buf);
   printf("-------------------------------------------------\n");
 }
