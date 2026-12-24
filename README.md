@@ -2,6 +2,8 @@ hi
 
 I will overengineer this project :b
 
+`2026-12-24 16:39` this thing below is deprecated. I couldn't figure out how to do dependency injection in C, nor did I care enough to do so.
+
 <p align="center">
 architecture (proposed for now)
 </p>
@@ -13,7 +15,7 @@ architecture (proposed for now)
 
 `2026-11-29 17:30`
 
-starting to write some code 
+starting to write some code
 
 ## pre-dev
 
