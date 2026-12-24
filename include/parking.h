@@ -103,12 +103,26 @@ typedef struct {
   int capacity;
 } TicketArray;
 
+#define BRAND_COUNT 14
+#define ENGINE_COUNT 4
+#define TYPE_COUNT 13
+
 // FUNCTION DEF
 bool newLicensePlate(char region[4], char numeric[4], License *out);
+bool parseLicensePlate(const char *plate_str, License *out);
 const char *getEngineName(Engine e);
 const char *getTypeName(Type t);
 const char *getBrandName(Brand b);
+bool parseBrand(const char *name, Brand *out);
+bool parseEngine(const char *name, Engine *out);
+bool parseType(const char *name, Type *out);
 int getTicketFromLicensePlate(License l, Ticket t[], int t_count);
+int getVehicleFromLicensePlate(License l, Vehicle v[], int v_count);
+const char *getRandomEvictionPhrase(void);
+bool bookTicket(VehicleArray *vehicles, TicketArray *tickets, Vehicle v,
+                long duration_seconds);
+bool evictVehicle(VehicleArray *vehicles, TicketArray *tickets, License plate,
+                  const char **reason_out);
 
 VehicleArray vehicleArrayCreate(int capacity);
 void vehicleArrayPush(VehicleArray *arr, Vehicle v);
