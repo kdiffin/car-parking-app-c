@@ -1,5 +1,6 @@
 #include "../include/parking.h"
 #include <stdbool.h>
+#include <stdlib.h>
 #include <string.h>
 
 // why cant we just declare arrays with char[3] the way the type name bleeds
@@ -52,13 +53,6 @@ const char *getBrandName(Brand b) {
   return brands[b];
 }
 
-const char *licenseFull(License l) {
-  char str[7]; // 3 + 3 + \0
-  strcat(str, l.numeric);
-  strcat(str, l.region);
-  return str;
-}
-
 const char *getTypeName(Type t) {
   static const char *const types[] = {
       [SHELL] = "SHELL",
@@ -96,15 +90,86 @@ const char *getEngineName(Engine e) {
   return engines[e];
 }
 
-bool getTicketFromLicensePlate(License l, Ticket tickets[], int t_count,
-                               Ticket *out) {
+// returns the index of the ticket which we matched from the ticket array
+int getTicketFromLicensePlate(License l, Ticket tickets[], int t_count) {
   for (int i = 0; i < t_count; i++) {
-    if (strcmp(tickets[i].vehicle_license.numeric, l.numeric) &&
-        strcmp(tickets[i].vehicle_license.region, l.region)) {
-      *out = tickets[i];
-      return true;
+    if (strcmp(tickets[i].vehicle_license.numeric, l.numeric) == 0 &&
+        strcmp(tickets[i].vehicle_license.region, l.region) == 0) {
+      return i;
     }
   }
 
-  return false;
+  return -1;
+}
+
+VehicleArray vehicleArrayCreate(int capacity) {
+  VehicleArray arr;
+  arr.items = malloc(sizeof(Vehicle) * capacity);
+  arr.count = 0;
+  arr.capacity = capacity;
+  return arr;
+}
+
+void vehicleArrayPush(VehicleArray *arr, Vehicle v) {
+  if (arr->count == arr->capacity) {
+    arr->capacity = arr->capacity == 0 ? 4 : arr->capacity * 2;
+    arr->items = realloc(arr->items, sizeof(Vehicle) * arr->capacity);
+  }
+  arr->items[arr->count] = v;
+  arr->count++;
+}
+
+bool vehicleArrayDelete(VehicleArray *arr, int index) {
+  if (index < 0 || index >= arr->count) {
+    return false;
+  }
+
+  for (int i = index; i < arr->count - 1; i++) {
+    arr->items[i] = arr->items[i + 1];
+  }
+  arr->count--;
+  return true;
+}
+
+void vehicleArrayFree(VehicleArray *arr) {
+  free(arr->items);
+  arr->items = NULL;
+  arr->count = 0;
+  arr->capacity = 0;
+}
+
+TicketArray ticketArrayCreate(int capacity) {
+  TicketArray arr;
+  arr.items = malloc(sizeof(Ticket) * capacity);
+  arr.count = 0;
+  arr.capacity = capacity;
+  return arr;
+}
+
+void ticketArrayPush(TicketArray *arr, Ticket t) {
+  if (arr->count == arr->capacity) {
+    arr->capacity = arr->capacity == 0 ? 4 : arr->capacity * 2;
+    arr->items = realloc(arr->items, sizeof(Ticket) * arr->capacity);
+  }
+  arr->items[arr->count] = t;
+  arr->count++;
+}
+
+bool ticketArrayDelete(TicketArray *arr, int index) {
+  if (index < 0 || index >= arr->count) {
+    return false;
+  }
+
+  for (int i = index; i < arr->count - 1; i++) {
+    arr->items[i] = arr->items[i + 1];
+  }
+  arr->count--;
+  return true;
+}
+
+void ticketArrayFree(TicketArray *arr) {
+  free(arr->items);
+  arr->items = NULL;
+  arr->count = 0;
+  arr->capacity = 0;
 }

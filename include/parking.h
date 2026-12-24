@@ -88,9 +88,31 @@ typedef struct {
   License vehicle_license;
 } Ticket;
 
+typedef struct {
+  Vehicle *items;
+  int count;
+  int capacity;
+} VehicleArray;
+
+typedef struct {
+  Ticket *items;
+  int count;
+  int capacity;
+} TicketArray;
+
 // FUNCTION DEF
 bool newLicensePlate(char region[4], char numeric[4], License *out);
 const char *getEngineName(Engine e);
 const char *getTypeName(Type t);
 const char *getBrandName(Brand b);
-bool getTicketFromLicensePlate(License l, Ticket t[], int t_count, Ticket *out);
+int getTicketFromLicensePlate(License l, Ticket t[], int t_count);
+
+VehicleArray vehicleArrayCreate(int capacity);
+void vehicleArrayPush(VehicleArray *arr, Vehicle v);
+bool vehicleArrayDelete(VehicleArray *arr, int index);
+void vehicleArrayFree(VehicleArray *arr);
+
+TicketArray ticketArrayCreate(int capacity);
+void ticketArrayPush(TicketArray *arr, Ticket t);
+bool ticketArrayDelete(TicketArray *arr, int index);
+void ticketArrayFree(TicketArray *arr);
