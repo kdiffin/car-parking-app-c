@@ -1,8 +1,12 @@
+# post dev / recap 
+
 `2026-28-2026` this was a school project where we had to choose from several different projects to build. I chose a parking simulator and built that where all the cars are branded based on fun stuff related to computing!
 
 <p align="center">
   <img width="956" alt="image" src="https://github.com/user-attachments/assets/7460915a-8feb-42a4-b9fe-7019753c5c31" />
 </p>
+
+# stuff i wrote during dev
 
 hi
 
